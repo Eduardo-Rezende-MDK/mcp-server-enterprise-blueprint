@@ -113,7 +113,12 @@ def extract_client_ip(headers: Any) -> str:
 
 
 class RateLimiter:
-    """Controlador determinístico de taxa de requisições por IP (janela deslizante em memória)."""
+    """Controlador de taxa de requisições por IP (janela deslizante em memória).
+
+    Nota arquitetural: em runtimes serverless (ex.: Cloudflare Workers), o estado em memória
+    atua como proteção per-isolate (best-effort). Para rate limiting global estrito entre PoPs,
+    utilize Redis (INCR/EXPIRE) ou Cloudflare Rate Limiting na borda.
+    """
 
     def __init__(self, limit: int = RATE_LIMIT_PER_HOUR, window_seconds: int = RATE_LIMIT_WINDOW_SECONDS):
         self.limit = limit

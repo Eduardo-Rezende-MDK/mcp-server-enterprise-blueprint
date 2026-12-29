@@ -94,6 +94,13 @@ def test_benchmark_cost_empty_args_random():
     assert "precision_guarantee" in metricas
 
 
+def test_benchmark_cost_scales_token_estimate_with_months():
+    """Valida que a estimativa de tokens escala dinamicamente conforme o número de parcelas."""
+    curto = execute(BenchmarkCostInput(principal=20000.0, taxa_anual=12.0, meses=12, sistema=SistemaAmortizacao.PRICE))
+    longo = execute(BenchmarkCostInput(principal=20000.0, taxa_anual=12.0, meses=60, sistema=SistemaAmortizacao.PRICE))
+    assert longo.benchmark_metricas["llm_cognitive_estimated_tokens"] > curto.benchmark_metricas["llm_cognitive_estimated_tokens"]
+
+
 def test_benchmark_cost_discovery_integration():
     """Valida se o discovery dinâmico registra e despacha a tool benchmark_cost."""
     catalogo = get_catalog()

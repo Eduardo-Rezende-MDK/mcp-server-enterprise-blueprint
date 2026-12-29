@@ -1,5 +1,6 @@
 """Handler determinístico para a ferramenta benchmark_cost."""
 
+import json
 import random
 from typing import List
 from .schema import (
@@ -107,11 +108,12 @@ def execute(dados: BenchmarkCostInput) -> BenchmarkCostOutput:
     ultima_parcela = cronograma_completo[-1].parcela
     parcela_media = round(total_pago / meses, 2)
 
-    # 4. Telemetria e Estimativa de Economia de Tokens
-    # MCP: Parâmetros enxutos + resposta JSON condensada
-    mcp_tokens_est = 75
-    # LLM Cognitivo: Prompt context + raciocínio aritmético CoT passo a passo + saída longa
-    llm_tokens_est = 1450
+    # 4. Telemetria e Estimativa Comparativa de Consumo de Tokens (dinâmica por tamanho/complexidade)
+    # MCP: chamada enxuta (~25 tokens) + payload JSON condensado (~4 chars/token)
+    sample_chars = len(json.dumps([item.model_dump() for item in cronograma_amostra]))
+    mcp_tokens_est = 25 + max(45, round((sample_chars + 220) / 4))
+    # LLM puro: prompt (~120 tokens) + raciocínio/tabela passo a passo proporcional aos meses (~32 tokens/mês) + resumo (~160 tokens)
+    llm_tokens_est = 120 + (meses * 32) + 160
     economia_pct = round(((llm_tokens_est - mcp_tokens_est) / llm_tokens_est) * 100.0, 1)
 
     return BenchmarkCostOutput(
@@ -137,10 +139,11 @@ def execute(dados: BenchmarkCostInput) -> BenchmarkCostOutput:
             "mcp_estimated_tokens": mcp_tokens_est,
             "llm_cognitive_estimated_tokens": llm_tokens_est,
             "estimated_token_savings_percent": f"{economia_pct}%",
-            "precision_guarantee": "100% Determinístico (Zero Risco de Alucinação Matemática)",
+            "estimation_basis": f"Estimativa comparativa (~4 chars/token) para {meses} parcelas: payload MCP condensado vs. geração passo a passo em LLM puro.",
+            "precision_guarantee": "Execução Determinística em Código (Mitiga Alucinação Aritmética)",
             "explanation": (
-                "O FastMCP calcula fórmulas financeiras de amortização instantaneamente na CPU/Edge sem consumir "
-                "tokens de raciocínio (Chain-of-Thought), eliminando erros de arredondamento e alucinações de exponenciação."
+                "O servidor MCP executa o cálculo financeiro de forma determinística na CPU/Edge sem consumir "
+                "tokens de raciocínio (Chain-of-Thought), reduzindo erros de arredondamento e exponenciação."
             ),
         },
         status="sucesso",

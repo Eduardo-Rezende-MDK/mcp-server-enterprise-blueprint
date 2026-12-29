@@ -8,7 +8,7 @@
 
 > *"Subir um servidor MCP básico qualquer tutorial de 10 minutos ensina com poucas linhas de código.*
 >
-> *O que você encontra aqui é o **racional de engenharia sênior**: como desenhar uma arquitetura que separa rigorosamente a camada probabilística de raciocínio da camada determinística de execução, reduzindo custos em até 95% e garantindo zero alucinação em sistemas corporativos."*
+> *O que você encontra aqui é o **racional de engenharia sênior**: como desenhar uma arquitetura que separa rigorosamente a camada probabilística de raciocínio da camada determinística de execução, reduzindo custos de tokens em até 90%+ e mitigando alucinações em cálculos e regras críticas corporativas."*
 
 ---
 
@@ -105,7 +105,7 @@ flowchart LR
 ```
 
 * **Sem MCP (LLM Puro):** Consumo elevado de tokens em Chain-of-Thought (CoT), tabelas extensas geradas token a token e risco de erro em regras complexas.
-* **Com FastMCP (Determinístico):** Uma única chamada concisa de ferramenta (~15 tokens) que retorna o resultado exato em milissegundos, gerando uma **economia expressiva de 80% a 95% em tokens**.
+* **Com FastMCP (Determinístico):** Uma única chamada concisa de ferramenta com payload estruturado que retorna o resultado exato em milissegundos, gerando uma **economia estimada de 75% a 95% em tokens** conforme a complexidade da simulação.
 
 ---
 
@@ -131,7 +131,7 @@ Adicionar novas capacidades ao seu servidor MCP e colocá-las em produção leva
 ### Quer comprovar a economia gerada? Crie um benchmark comparativo:
 
 #### 🔹 4. Replicar a arquitetura de benchmark
-> *"replica a tool benchmark_cost e o alias comparativo_token_cost . Para fazer o mesmo comparativo de custo de token com a tool md_to_pdf criando um aliasa no AGENTS.md comparativo_md_to_pdf"*
+> *"replica a tool benchmark_cost e o alias comparativo_token_cost . Para fazer o mesmo comparativo de custo de token com a tool md_to_pdf criando um alias no AGENTS.md comparativo_md_to_pdf"*
 
 #### 🔹 5. Publicar a atualização
 > *"deploy"*

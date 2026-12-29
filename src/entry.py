@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 from mcp_server.registry import TOOL_DEFINITIONS, dispatch_tool
 from mcp_server.security import (
+    PUBLIC_TOOLS,
     extract_client_ip,
     get_token_metadata,
     is_tool_allowed_for_role,
@@ -111,8 +112,8 @@ async def on_fetch(request, env):
             html_headers = create_cors_headers("text/html; charset=utf-8")
             return Response.new(get_portal_html(), status=200, headers=html_headers)
 
-        # Caso contrário, retorna metadados JSON do servidor MCP
-        tool_names = [t.name for t in TOOL_DEFINITIONS]
+        # Caso contrário, retorna metadados JSON do servidor MCP (apenas tools públicas)
+        tool_names = [t.name for t in TOOL_DEFINITIONS if t.name in PUBLIC_TOOLS]
         info_payload = {
             "status": "online",
             "server": "mcp-server-enterprise",
@@ -129,14 +130,13 @@ async def on_fetch(request, env):
                 "remaining": remaining,
                 "window": "1h",
             },
-            "tools_count": len(TOOL_DEFINITIONS),
+            "tools_count": len(tool_names),
             "tools": tool_names,
             "endpoints": {
                 "portal": "GET / (Navegador text/html)",
                 "auth_login": "POST /api/auth/login",
                 "auth_google": "POST /api/auth/google",
-                "rpc": "POST / (JSON-RPC 2.0)",
-                "sse": "GET /sse (Server-Sent Events)",
+                "rpc": "POST / (JSON-RPC 2.0 sobre HTTP)",
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
