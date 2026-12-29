@@ -1,5 +1,7 @@
 """Security module for MCP Enterprise Server: Token Authentication and Rate Limiting."""
 
+import json
+import os
 import time
 from typing import Any, Optional
 
@@ -50,6 +52,59 @@ def get_token_metadata(authorization_header: Optional[str]) -> Optional[dict]:
         pass
 
     return None
+
+
+async def get_token_metadata_async(authorization_header: Optional[str]) -> Optional[dict]:
+    """Versão assíncrona Edge-native (Cloudflare Workers) de validação de Bearer Token no Upstash Redis."""
+    if not authorization_header or not isinstance(authorization_header, str):
+        return None
+
+    parts = authorization_header.strip().split()
+    if len(parts) != 2:
+        return None
+
+    prefix, token = parts
+    if prefix.lower() != "bearer":
+        return None
+
+    token = token.strip()
+    if not token:
+        return None
+
+    upstash_url = os.environ.get("UPSTASH_REDIS_REST_URL", "").strip()
+    upstash_token = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
+
+    if upstash_url and upstash_token:
+        try:
+            from js import Headers as js_Headers, Object as js_Object, fetch as js_fetch
+
+            hdrs = js_Headers.new()
+            hdrs.set("Authorization", f"Bearer {upstash_token}")
+            hdrs.set("Content-Type", "application/json")
+
+            opts = js_Object.new()
+            opts.method = "POST"
+            opts.headers = hdrs
+            opts.body = json.dumps(["GET", f"auth:token:{token}"])
+
+            resp = await js_fetch(upstash_url.rstrip("/"), opts)
+            if resp.status == 200:
+                res_data = json.loads(await resp.text())
+                raw_val = res_data.get("result")
+                if isinstance(raw_val, str):
+                    try:
+                        raw_val = json.loads(raw_val)
+                    except Exception:
+                        pass
+                if isinstance(raw_val, dict) and raw_val.get("status") == "active":
+                    raw_val["role"] = raw_val.get("role") or "lead"
+                    return raw_val
+        except ImportError:
+            pass
+        except Exception:
+            pass
+
+    return get_token_metadata(authorization_header)
 
 
 def validate_bearer_token(authorization_header: Optional[str]) -> bool:

@@ -14,6 +14,7 @@ from mcp_server.security import (
     PUBLIC_TOOLS,
     extract_client_ip,
     get_token_metadata,
+    get_token_metadata_async,
     is_tool_allowed_for_role,
     rate_limiter,
     validate_bearer_token,
@@ -215,7 +216,7 @@ async def on_fetch(request, env):
             elif isinstance(request.headers, dict):
                 auth_header = request.headers.get("authorization") or request.headers.get("Authorization")
 
-            user_meta = get_token_metadata(auth_header)
+            user_meta = await get_token_metadata_async(auth_header)
             if not user_meta:
                 unauthorized_error = {
                     "jsonrpc": "2.0",
